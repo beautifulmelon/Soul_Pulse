@@ -36,7 +36,7 @@ public class BeatManager : MonoBehaviour
     private double nextBeatTimeDsp;    // 다음 비트가 울려야 할 dspTime
     private double beatIntervalDsp;    // 비트 사이의 dspTime 간격
     private double startTimeDsp;       // 음악이 시작된 dspTime
-    public float startTimingOffset = 0f; // 음악 시작 시 딜레이 시간 (초)
+    public float startBeatOffset = 0f; // 음악 시작 시 딜레이 비트 (0.5는 반 박자)
 
     void Awake()
     {
@@ -73,8 +73,9 @@ public class BeatManager : MonoBehaviour
         // 비트 간격(시간) 계산 (60초 / BPM)
         beatIntervalDsp = 60.0 / bpm;
 
-        // 첫 번째 비트 시간 설정
-        nextBeatTimeDsp = startTimeDsp + beatIntervalDsp + startTimingOffset;
+        // 첫 번째 비트 시간 설정 (딜레이 비트 적용)
+        double startOffsetTime = startBeatOffset * beatIntervalDsp;
+        nextBeatTimeDsp = startTimeDsp + beatIntervalDsp + startOffsetTime;
     }
 
     void Update()

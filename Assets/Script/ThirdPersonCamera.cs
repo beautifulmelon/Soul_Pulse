@@ -50,6 +50,8 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         // 마우스 가운데 버튼 (휠 클릭) 처리
         HandleLockOnInput();
+        // 마우스 휠을 통한 줌 인/아웃 처리
+        HandleZoomInput();
     }
 
     void LateUpdate()
@@ -100,11 +102,30 @@ public class ThirdPersonCamera : MonoBehaviour
             return;
         }
 
-        // 1. 카메라 회전: 카메라가 록온 타겟을 부드럽게 바라보도록
-        Quaternion targetRotation = Quaternion.LookRotation((lockedTarget.position + new Vector3(0,-3,0)) - transform.position);
+        // 유저 요청: 록온 대상과의 거리에 따라 바라보는 지점의 Y 오프셋 조절
+        float currentDistance = Vector3.Distance(target.position, lockedTarget.transform.position);
+        float lookAtOffsetY;
+        const float maxLookAtOffsetY = -3f;  // 기본 Y 오프셋 (멀리 있을 때)
+        const float minLookAtOffsetY = 2.5f;   // 최소 Y 오프셋 (가까이 있을 때)
+        const float distanceThreshold = 10f;  // Y 조절이 시작되는 거리
+
+        if (currentDistance > distanceThreshold)
+        {
+            lookAtOffsetY = maxLookAtOffsetY;
+        }
+        else
+        {
+            // 거리가 0~3f 사이일 때, minLookAtOffsetY~maxLookAtOffsetY 사이로 보간
+            lookAtOffsetY = Mathf.Lerp(minLookAtOffsetY, maxLookAtOffsetY, currentDistance / distanceThreshold);
+        }
+
+        // 1. 카메라 회전: 동적으로 계산된 Y 오프셋을 사용하여 록온 타겟을 부드럽게 바라보도록
+        Vector3 lookAtPoint = lockedTarget.position + new Vector3(0, lookAtOffsetY, 0);
+        Quaternion targetRotation = Quaternion.LookRotation(lookAtPoint - transform.position);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * lockOnSlerpSpeed);
 
         // 2. 카메라 위치: 플레이어('target')의 뒤쪽 'distance'만큼
+        // 이 부분은 원래 로직을 유지합니다.
         Vector3 targetPosition = (target.position + targetOffset) - (transform.forward * distance);
         transform.position = targetPosition;
     }
@@ -186,5 +207,14 @@ public class ThirdPersonCamera : MonoBehaviour
         if (angle < -360F) angle += 360F;
         if (angle > 360F) angle -= 360F;
         return Mathf.Clamp(angle, min, max);
+    }
+
+    private void HandleZoomInput()
+    {
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        if (scroll != 0f)
+        {
+            distance = Mathf.Clamp(distance - scroll, 2f, 5f);
+        }
     }
 }

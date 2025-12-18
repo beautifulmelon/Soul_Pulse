@@ -8,6 +8,8 @@ public class PlayerAction : MonoBehaviour
     public GameObject defensePoint;
     public Transform mainCamera;
     public ParticleSystem parryEffect; // 패링 파티클 효과
+    public AudioSource parryAudioSource; // 패링 오디오 소스
+    public AudioClip parrySound; // 패링 소리
     private PlayerAnimation playerAnimation;
     private PlayerController playerController; // PlayerController 참조 추가
 
@@ -54,6 +56,16 @@ public class PlayerAction : MonoBehaviour
         }
         playerAnimation = GetComponentInChildren<PlayerAnimation>();
         playerController = GetComponent<PlayerController>(); // PlayerController 컴포넌트 가져오기
+
+        // 오디오 소스가 할당되지 않았다면, 이 게임오브젝트에서 찾아보거나 추가합니다.
+        if (parryAudioSource == null)
+        {
+            parryAudioSource = GetComponent<AudioSource>();
+            if (parryAudioSource == null)
+            {
+                parryAudioSource = gameObject.AddComponent<AudioSource>();
+            }
+        }
     }
 
     void Update()
@@ -216,6 +228,10 @@ public class PlayerAction : MonoBehaviour
     public void OnParrySuccess()
     {
         parryEffect.Play(); // 패링 파티클 효과 재생
+        if (parryAudioSource != null && parrySound != null)
+        {
+            parryAudioSource.PlayOneShot(parrySound);
+        }
         if (playerAnimation != null)
         {
             playerAnimation.TriggerPerfectParrySuccess();
@@ -226,6 +242,10 @@ public class PlayerAction : MonoBehaviour
     public void OnPerfectParrySuccess()
     {
         parryEffect.Play(); // 패링 파티클 효과 재생
+        if (parryAudioSource != null && parrySound != null)
+        {
+            parryAudioSource.PlayOneShot(parrySound);
+        }
         if (playerAnimation != null)
         {
             playerAnimation.TriggerPerfectParrySuccess();
