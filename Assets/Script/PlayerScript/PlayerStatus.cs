@@ -20,6 +20,7 @@ public class PlayerStatus : MonoBehaviour
 
         currentHealth -= damage;
         Debug.Log($"플레이어 체력: {currentHealth}/{maxHealth}");
+        GameManager.Instance.SetHPBar((float)currentHealth / maxHealth);
 
         if (playerAnimation != null)
         {
@@ -40,5 +41,10 @@ public class PlayerStatus : MonoBehaviour
         // 이 예제에서는 플레이어 컨트롤을 비활성화
         GetComponent<PlayerController>().enabled = false;
         GetComponent<PlayerAction>().enabled = false;
+        if (playerAnimation != null)
+        {
+            playerAnimation.TriggerDie();
+        }
+        GameManager.Instance.GameOver();
     }
 }

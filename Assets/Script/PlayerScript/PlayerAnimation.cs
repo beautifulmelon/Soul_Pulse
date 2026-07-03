@@ -17,6 +17,8 @@ public class PlayerAnimation : MonoBehaviour
     private readonly int hashHit = Animator.StringToHash("Hit");
     private readonly int hashParrySuccess = Animator.StringToHash("ParrySuccess");
     private readonly int hashPerfectParrySuccess = Animator.StringToHash("PerfectParrySuccess");
+    
+    private readonly int hashDie = Animator.StringToHash("Die");
 
 
     private bool wasAttacking = false; // 이전 프레임의 공격 상태를 저장
@@ -90,5 +92,9 @@ public class PlayerAnimation : MonoBehaviour
     public void TriggerPerfectParrySuccess()
     {
         animator.SetTrigger(hashPerfectParrySuccess);
+    }
+    public void TriggerDie()
+    {
+        animator.SetTrigger(hashDie);
     }
 }

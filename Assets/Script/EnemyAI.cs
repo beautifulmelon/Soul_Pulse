@@ -11,6 +11,7 @@ public class EnemyAI : MonoBehaviour
         Fleeing,
         Attacking
     }
+    public TMPro.TextMeshPro enemyhpText;
 
     [Header("AI 설정")]
     public EnemyState currentState = EnemyState.Idle;
@@ -52,6 +53,7 @@ public class EnemyAI : MonoBehaviour
         enemyAttack = GetComponent<EnemyAttack>();
         characterController = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+        enemyhpText.text = $"HP: {health}";
     }
     
     void OnEnable()
@@ -131,6 +133,7 @@ public class EnemyAI : MonoBehaviour
 
         health -= damage;
         Debug.Log($"적 체력: {health}");
+        enemyhpText.text = $"HP: {health}";
 
         if (health <= 0)
         {
